@@ -10,9 +10,11 @@
     #snow { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
 
     header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #1e2533; margin-bottom: 14px; }
-    .brand { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .brand { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; cursor: pointer; }
     h1 { font-size: 1.4rem; background: linear-gradient(90deg, #ff2e43, #ff8a95, #2ecc71); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; }
     .xmas-tag { background: linear-gradient(135deg, #c01b2c, #198754); color: #fff; font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; animation: pulseGlow 2.5s infinite; }
+    .online-pill { background: #102a1d; border: 1px solid #16a34a; color: #4ade80; font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; }
+    .dot-live { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
 
     .owner-badge { display: inline-flex; align-items: center; gap: 4px; background: linear-gradient(135deg, #7c3aed, #c026d3); color: #fff; font-size: 11px; font-weight: 900; padding: 3px 9px; border-radius: 999px; box-shadow: 0 0 12px #a855f7, 0 0 22px rgba(168,85,247,0.6); animation: ownerPulse 2s infinite; letter-spacing: 0.5px; }
     @keyframes ownerPulse { 0%, 100% { box-shadow: 0 0 10px #a855f7; transform: scale(1); } 50% { box-shadow: 0 0 20px #d946ef, 0 0 30px #9333ea; transform: scale(1.04); } }
@@ -51,8 +53,10 @@
     .author-row { display: flex; align-items: center; gap: 10px; margin: 12px 0; padding: 10px; background: #0f131b; border-radius: 10px; cursor: pointer; }
     .avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: linear-gradient(135deg, #2563eb, #e61e30); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px; flex-shrink: 0; }
     .rate-box { background: #0f131b; border: 1px solid #222b3a; padding: 12px; border-radius: 10px; margin-top: 14px; }
-    .rate-btns { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
-    .rate-btns button { padding: 6px 9px; font-size: 12px; background: #1e2533; }
+    .star-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+    .star-pick button { padding: 6px 10px; font-size: 12px; background: #1e2533; border: 1px solid #2e384d; }
+    .star-pick button.sel { background: #eab308; color: #000; border-color: #fde047; font-weight: 900; }
+    .review-item { background: #141923; border: 1px solid #222b3a; border-radius: 10px; padding: 10px; margin-top: 8px; display: flex; gap: 10px; align-items: flex-start; }
 
     .profile-card { background: #141923; border: 1px solid #222b3a; border-radius: 16px; padding: 18px; margin-bottom: 14px; animation: popIn 0.25s ease; }
     .profile-top { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
@@ -77,6 +81,7 @@
     <div class="brand" onclick="switchTab('scripts')">
       <h1>GransScripts</h1>
       <span class="xmas-tag">🎅 Christmas Time 🌲</span>
+      <span class="online-pill"><span class="dot-live"></span> <span id="online-count">1</span> Online</span>
     </div>
     <div style="display:flex; gap:8px;">
       <button class="red" onclick="openPostModal()">+ Post</button>
@@ -125,6 +130,7 @@
     let currentPass = localStorage.getItem("gs_pass") || "";
     let chatTimer = null;
     let pickedImgData = "";
+    let selectedStars = 5;
 
     function isOwner(name) {
       return (name || "").trim().toUpperCase() === "GRANS OFFICIAL OWNER";
@@ -132,6 +138,23 @@
     function ownerTag(name) {
       return isOwner(name) ? `<span class="owner-badge">👑 OWNER</span>` : "";
     }
+    function renderAvatar(url, name, size = 34) {
+      if (url && (url.startsWith("http") || url.startsWith("data:"))) {
+        return `<img class="avatar" style="width:${size}px;height:${size}px;" src="${esc(url)}" />`;
+      }
+      return `<div class="avatar" style="width:${size}px;height:${size}px;font-size:${Math.floor(size*0.42)}px;">${esc((name||"?")[0].toUpperCase())}</div>`;
+    }
+
+    async function pingOnline() {
+      try {
+        const u = currentUser ? encodeURIComponent(currentUser.username) : "";
+        const res = await fetch(`${API}/online?u=${u}`);
+        const data = await res.json();
+        if (data.ok) document.getElementById("online-count").textContent = data.online;
+      } catch (e) {}
+    }
+    pingOnline();
+    setInterval(pingOnline, 30000);
 
     function handleFilePick(input, previewId) {
       const file = input.files[0];
@@ -218,12 +241,20 @@
               <h3>${esc(s.title)}</h3>
               <div class="card-footer">
                 <span>👤 ${esc(s.author)} ${ownerTag(s.author)}</span>
-                <span>${s.rating_count} votes</span>
+                <span>${s.rating_count} reviews</span>
               </div>
             </div>
           </div>`;
       }).join("");
     }
+    function selectStar(n) {
+      selectedStars = n;
+      document.querySelectorAll(".star-pick button").forEach((b, idx) => {
+        b.classList.toggle("sel", idx + 1 === n);
+      });
+      document.getElementById("star-preview").textContent = "⭐".repeat(n) + ` (${n}/10)`;
+    }
+
     async function openScriptDetail(id) {
       hideAllViews();
       const box = document.getElementById("view-detail");
@@ -235,24 +266,25 @@
       if (isNew) { viewed.push(id); localStorage.setItem("gs_viewed", JSON.stringify(viewed)); }
 
       const res = await fetch(`${API}/script/${id}${isNew ? "?newview=1" : ""}`);
-      const { script: s } = await res.json();
+      const { script: s, reviews } = await res.json();
       const img = s.image && (s.image.startsWith("http") || s.image.startsWith("data:")) ? s.image : FALLBACK_IMG;
       const rawUrl = `${API}/raw/${s.id}`;
       const loadStr = `loadstring(game:HttpGet("${rawUrl}"))()`;
       const date = new Date(s.created_at * 1000).toLocaleDateString();
+      selectedStars = 5;
 
       box.innerHTML = `
         <button class="secondary" style="margin-bottom:12px;" onclick="switchTab('scripts')">← Back to Scripts</button>
         <div class="detail-box">
           <img class="detail-banner" src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'" />
           <div style="display:flex; gap:8px; margin-bottom:8px; font-size:12px; color:#94a3b8;">
-            <span>👁️ ${s.views} Views</span> • <span>⭐ ${s.avg_rating}/10 (${s.rating_count} votes)</span> • <span>${s.key_required ? "🔑 Key Required" : "⚡ Keyless"}</span>
+            <span>👁️ ${s.views} Views</span> • <span>⭐ ${s.avg_rating}/10 (${s.rating_count} reviews)</span> • <span>${s.key_required ? "🔑 Key Required" : "⚡ Keyless"}</span>
           </div>
           <div class="detail-title">${esc(s.title)}</div>
           <div style="color:#94a3b8; font-size:13px;">Game: <b>${esc(s.game)}</b> • Uploaded ${date}</div>
 
           <div class="author-row" onclick="viewProfile('${esc(s.author)}')">
-            ${s.author_avatar ? `<img class="avatar" src="${esc(s.author_avatar)}" />` : `<div class="avatar">${esc((s.author||"?")[0].toUpperCase())}</div>`}
+            ${renderAvatar(s.author_avatar, s.author, 40)}
             <div>
               <div style="font-weight:800; display:flex; align-items:center; gap:6px;">${esc(s.author)} ${ownerTag(s.author)}</div>
               <div style="font-size:11px; color:#3b82f6;">Tap to view creator profile →</div>
@@ -266,19 +298,38 @@
           </div>
 
           <div class="rate-box">
-            <div style="font-weight:800; font-size:13px;">Rate this script (0/10):</div>
-            <div class="rate-btns">
-              ${[0,1,2,3,4,5,6,7,8,9,10].map(n => `<button onclick="rateScript(${s.id}, ${n})">${n}</button>`).join("")}
+            <div style="font-weight:800; font-size:13px;">Rate & Review this script: <span id="star-preview" style="color:#fbbf24;">⭐⭐⭐⭐⭐ (5/10)</span></div>
+            <div class="star-pick">
+              ${[1,2,3,4,5,6,7,8,9,10].map(n => `<button class="${n===5?'sel':''}" onclick="selectStar(${n})">${n}⭐</button>`).join("")}
             </div>
+            <input id="rate-comment" placeholder="Write your review (e.g. Script is not that bad)..." />
+            <button style="width:100%;" onclick="submitReview(${s.id})">Post Rating & Review</button>
+          </div>
+
+          <div style="margin-top:16px;">
+            <h4 style="font-size:14px; margin-bottom:6px;">💬 User Reviews (${(reviews||[]).length})</h4>
+            ${(reviews || []).map(r => `
+              <div class="review-item">
+                ${renderAvatar(r.avatar, r.username, 34)}
+                <div style="flex:1;">
+                  <div style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:800;">
+                    <span style="color:#60a5fa; cursor:pointer;" onclick="viewProfile('${esc(r.username)}')">${esc(r.username)}</span>
+                    ${ownerTag(r.username)}
+                  </div>
+                  <div style="font-size:12px; margin:3px 0;">${"⭐".repeat(Math.min(10, Math.max(1, r.score)))} <span style="color:#94a3b8;">(${r.score}/10)</span></div>
+                  ${r.comment ? `<div style="font-size:13px; color:#e2e8f0;">${esc(r.comment)}</div>` : ""}
+                </div>
+              </div>`).join("") || "<p style='color:#94a3b8; font-size:13px;'>No reviews yet. Be the first to rate!</p>"}
           </div>
         </div>`;
     }
 
-    async function rateScript(id, score) {
+    async function submitReview(id) {
       if (!currentUser) { alert("Sign up with your email first to rate!"); openAuthModal(); return; }
+      const comment = document.getElementById("rate-comment").value;
       const res = await fetch(`${API}/rate`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ script_id: id, username: currentUser.username, score })
+        body: JSON.stringify({ script_id: id, username: currentUser.username, score: selectedStars, comment })
       });
       const data = await res.json();
       if (data.ok) openScriptDetail(id);
@@ -309,7 +360,7 @@
             <div>
               <h2 style="font-size:1.25rem; display:flex; flex-wrap:wrap; align-items:center; gap:6px;">${esc(u.username)} ${ownerTag(u.username)}</h2>
               <div style="color:#94a3b8; font-size:12px;">@${esc(u.username)} • Joined ${joined}</div>
-              <div style="color:#22c55e; font-size:12px; font-weight:700; margin-top:2px;">● Online now</div>
+              <div style="color:${data.isOnline ? '#22c55e' : '#94a3b8'}; font-size:12px; font-weight:700; margin-top:2px;">● ${data.isOnline ? 'Online now' : 'Offline'}</div>
             </div>
           </div>
           <p style="font-size:13.5px; color:#cbd5e1;">${esc(u.bio || "")}</p>
@@ -361,7 +412,7 @@
         currentUser = data.user; currentPass = password;
         localStorage.setItem("gs_user", JSON.stringify(currentUser));
         localStorage.setItem("gs_pass", currentPass);
-        updateAuthUI(); closeModal(); switchTab("scripts");
+        updateAuthUI(); closeModal(); pingOnline(); switchTab("scripts");
       } else alert(data.error);
     }
 
@@ -450,7 +501,7 @@
       const box = document.getElementById("chat-messages");
       box.innerHTML = (data.messages || []).map(m => `
         <div class="msg">
-          <div class="avatar" style="width:32px;height:32px;font-size:13px;">${esc((m.username||"?")[0].toUpperCase())}</div>
+          <div style="cursor:pointer;" onclick="viewProfile('${esc(m.username)}')">${renderAvatar(m.avatar, m.username, 34)}</div>
           <div class="msg-bubble">
             <div style="font-size:12px;font-weight:800;color:#60a5fa;cursor:pointer;display:flex;align-items:center;gap:5px;" onclick="viewProfile('${esc(m.username)}')">${esc(m.username)} ${ownerTag(m.username)}</div>
             <div style="font-size:13.5px;margin-top:2px;">${esc(m.message)}</div>
