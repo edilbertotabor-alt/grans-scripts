@@ -3,147 +3,181 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GransScripts — Christmas Time</title>
+  <title>GransScripts 🎅 Christmas Time</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #09090d; color: #f2f2f5; padding: 16px; max-width: 920px; margin: auto; overflow-x: hidden; }
+    body { background: #0b0e14; color: #f2f4f8; padding: 14px; max-width: 920px; margin: auto; overflow-x: hidden; }
     #snow { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
 
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 0; border-bottom: 1px solid #22222c; margin-bottom: 16px; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    h1 { font-size: 1.45rem; background: linear-gradient(90deg, #ff2e43, #ff7b89, #2ecc71); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; }
-    .xmas-tag { background: linear-gradient(135deg, #c01b2c, #198754); color: #fff; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; box-shadow: 0 0 12px rgba(255,46,67,0.45); animation: pulseGlow 2.5s infinite; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #1e2533; margin-bottom: 14px; }
+    .brand { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    h1 { font-size: 1.4rem; background: linear-gradient(90deg, #ff2e43, #ff8a95, #2ecc71); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; }
+    .xmas-tag { background: linear-gradient(135deg, #c01b2c, #198754); color: #fff; font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; animation: pulseGlow 2.5s infinite; }
 
     @keyframes pulseGlow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-    @keyframes popIn { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes popIn { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
-    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-    .tab-btn { flex: 1; background: #15151d; border: 1px solid #282834; color: #aaa; padding: 11px; border-radius: 10px; font-weight: 800; cursor: pointer; transition: 0.2s; }
-    .tab-btn.active { background: #e61e30; color: #fff; border-color: #ff4d5e; box-shadow: 0 4px 16px rgba(230,30,48,0.35); }
+    .nav-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab-btn { flex: 1; background: #141923; border: 1px solid #232c3d; color: #9aa5b8; padding: 10px; border-radius: 10px; font-weight: 800; font-size: 13px; cursor: pointer; transition: 0.2s; }
+    .tab-btn.active { background: #2563eb; color: #fff; border-color: #3b82f6; box-shadow: 0 4px 14px rgba(37,99,235,0.35); }
 
-    button { background: #e61e30; color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: transform 0.15s, box-shadow 0.2s; }
-    button:active { transform: scale(0.95); }
-    button.secondary { background: #1e1e26; border: 1px solid #333340; }
-    button.danger { background: #2b1115; border: 1px solid #591c24; color: #ff5c6c; flex: 0 0 auto; padding: 8px 10px; }
+    button { background: #2563eb; color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.15s; }
+    button:active { transform: scale(0.96); }
+    button.red { background: #e61e30; }
+    button.secondary { background: #1a202c; border: 1px solid #2d3748; }
+    button.danger { background: #2b1115; border: 1px solid #591c24; color: #ff5c6c; padding: 8px 10px; }
 
-    input, textarea { width: 100%; background: #14141b; color: #fff; border: 1px solid #2c2c38; padding: 11px; border-radius: 8px; margin-bottom: 10px; font-size: 14px; outline: none; transition: border-color 0.2s; }
-    input:focus, textarea:focus { border-color: #ff2e43; }
+    input, textarea, select { width: 100%; background: #141923; color: #fff; border: 1px solid #263042; padding: 11px; border-radius: 9px; margin-bottom: 10px; font-size: 14px; outline: none; }
+    input:focus, textarea:focus { border-color: #3b82f6; }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 10px; }
-    .card { background: #14141a; border: 1px solid #252532; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; animation: popIn 0.35s ease backwards; transition: transform 0.22s, border-color 0.22s, box-shadow 0.22s; }
-    .card:hover { transform: translateY(-4px); border-color: #ff2e43; box-shadow: 0 8px 24px rgba(255,46,67,0.2); }
-    .thumb { width: 100%; height: 140px; object-fit: cover; background: #1b1b24; display: block; }
-    .card-body { padding: 14px; display: flex; flex-direction: column; justify-content: space-between; flex: 1; }
-    .badge { display: inline-block; background: #2a1216; color: #ff4d5e; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; margin-bottom: 8px; }
-    .card h3 { font-size: 1.05rem; margin-bottom: 6px; }
-    .meta { font-size: 12px; color: #8c8c9e; margin-bottom: 12px; }
-    .actions { display: flex; gap: 6px; }
-    .actions button { flex: 1; font-size: 12px; padding: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+    .card { background: #141923; border: 1px solid #222b3a; border-radius: 14px; overflow: hidden; cursor: pointer; animation: popIn 0.3s ease backwards; transition: transform 0.2s, border-color 0.2s; }
+    .card:hover { transform: translateY(-3px); border-color: #3b82f6; }
+    .thumb-wrap { position: relative; height: 150px; background: #1b2230; }
+    .thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pill-top-left { position: absolute; top: 8px; left: 8px; background: rgba(11,14,20,0.82); backdrop-filter: blur(4px); font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 7px; }
+    .pill-top-right { position: absolute; top: 8px; right: 8px; background: rgba(11,14,20,0.85); font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 7px; color: #fbbf24; }
+    .pill-bot-left { position: absolute; bottom: 8px; left: 8px; background: rgba(11,14,20,0.85); font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 7px; color: #e2e8f0; }
+    .pill-bot-right { position: absolute; bottom: 8px; right: 8px; background: #16a34a; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 7px; }
+    .card-body { padding: 13px; }
+    .card h3 { font-size: 1rem; font-weight: 800; margin-bottom: 8px; text-transform: uppercase; line-height: 1.3; }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #94a3b8; }
 
-    .chat-box { background: #121218; border: 1px solid #252532; border-radius: 12px; height: 420px; display: flex; flex-direction: column; overflow: hidden; animation: popIn 0.3s ease; }
-    .chat-header { background: #181820; padding: 10px 14px; border-bottom: 1px solid #252532; font-weight: 700; font-size: 13px; color: #9ea0b3; }
-    .chat-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-    .msg { display: flex; gap: 10px; align-items: flex-start; animation: popIn 0.2s ease; }
-    .avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #e61e30, #198754); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; flex-shrink: 0; }
-    .msg-content { background: #191922; padding: 8px 12px; border-radius: 0 10px 10px 10px; max-width: 85%; }
-    .msg-top { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
-    .msg-user { font-weight: 800; font-size: 13px; color: #ff5c6c; }
-    .msg-time { font-size: 10px; color: #777; }
-    .msg-text { font-size: 13.5px; color: #eaeaf0; word-break: break-word; }
-    .chat-input { display: flex; gap: 8px; padding: 10px; background: #181820; border-top: 1px solid #252532; }
+    /* Script Detail View */
+    .detail-box { background: #141923; border: 1px solid #222b3a; border-radius: 16px; padding: 16px; animation: popIn 0.25s ease; }
+    .detail-banner { width: 100%; height: 190px; object-fit: cover; border-radius: 12px; margin-bottom: 14px; }
+    .detail-title { font-size: 1.25rem; font-weight: 900; text-transform: uppercase; margin-bottom: 6px; }
+    .author-row { display: flex; align-items: center; gap: 10px; margin: 12px 0; padding: 10px; background: #0f131b; border-radius: 10px; cursor: pointer; }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: linear-gradient(135deg, #2563eb, #e61e30); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px; flex-shrink: 0; }
+    .rate-box { background: #0f131b; border: 1px solid #222b3a; padding: 12px; border-radius: 10px; margin-top: 14px; }
+    .rate-btns { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .rate-btns button { padding: 6px 9px; font-size: 12px; background: #1e2533; }
+
+    /* Profile Page */
+    .profile-card { background: #141923; border: 1px solid #222b3a; border-radius: 16px; padding: 18px; margin-bottom: 14px; animation: popIn 0.25s ease; }
+    .profile-top { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+    .profile-pic { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 3px solid #2563eb; background: #1e2533; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 900; }
+    .stats-row { display: flex; gap: 16px; font-size: 13px; color: #94a3b8; margin-top: 10px; padding-top: 10px; border-top: 1px solid #222b3a; }
+
+    /* Chat */
+    .chat-box { background: #141923; border: 1px solid #222b3a; border-radius: 14px; height: 420px; display: flex; flex-direction: column; overflow: hidden; }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .msg { display: flex; gap: 10px; align-items: flex-start; }
+    .msg-bubble { background: #1b2230; padding: 8px 12px; border-radius: 0 10px 10px 10px; max-width: 85%; }
+    .chat-input { display: flex; gap: 8px; padding: 10px; background: #0f131b; border-top: 1px solid #222b3a; }
     .chat-input input { margin-bottom: 0; }
 
-    #modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); padding: 20px; align-items: center; justify-content: center; z-index: 1000; }
-    .modal-box { background: #141419; border: 1px solid #e61e30; border-radius: 12px; padding: 18px; width: 100%; max-width: 440px; animation: popIn 0.25s ease; }
+    #modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); padding: 18px; align-items: center; justify-content: center; z-index: 1000; }
+    .modal-box { background: #141923; border: 1px solid #2563eb; border-radius: 14px; padding: 18px; width: 100%; max-width: 430px; }
   </style>
 </head>
 <body>
   <canvas id="snow"></canvas>
 
   <header>
-    <div class="brand">
+    <div class="brand" onclick="switchTab('scripts')">
       <h1>GransScripts</h1>
-      <span class="xmas-tag">🎅 Christmas Time</span>
+      <span class="xmas-tag">🎅 Christmas Time 🌲</span>
     </div>
-    <button onclick="openModal()">+ Post Script</button>
+    <div style="display:flex; gap:8px;">
+      <button class="red" onclick="openPostModal()">+ Post</button>
+      <button id="auth-btn" class="secondary" onclick="openAuthModal()">Sign In</button>
+    </div>
   </header>
 
-  <div class="tabs">
-    <button id="tab-scripts" class="tab-btn active" onclick="switchTab('scripts')">📜 Scripts Hub</button>
+  <div class="nav-tabs">
+    <button id="tab-scripts" class="tab-btn active" onclick="switchTab('scripts')">📜 Scripts</button>
     <button id="tab-chat" class="tab-btn" onclick="switchTab('chat')">💬 Live Chat</button>
+    <button id="tab-profile" class="tab-btn" onclick="openMyProfile()">👤 Profile</button>
   </div>
 
+  <!-- Scripts Feed -->
   <div id="view-scripts">
-    <input id="search" type="text" placeholder="Search scripts or Roblox games..." oninput="loadScripts()" />
+    <input id="search" type="text" placeholder="🔍 Search scripts or Roblox games..." oninput="loadScripts()" />
     <div id="list" class="grid">Loading scripts...</div>
   </div>
 
+  <!-- Script Detail View (When tapping a script!) -->
+  <div id="view-detail" style="display:none;"></div>
+
+  <!-- Live Chat (Requires Account) -->
   <div id="view-chat" style="display:none;">
-    <div class="chat-box">
-      <div class="chat-header"># general-chat • Live Community</div>
+    <div id="chat-locked" class="profile-card" style="text-align:center; display:none;">
+      <h3>🔒 Sign Up Required</h3>
+      <p style="color:#94a3b8; margin:10px 0 14px;">Create a free GransScripts account to unlock Live Chat and customize your profile!</p>
+      <button onclick="openAuthModal()">Sign Up / Log In</button>
+    </div>
+    <div id="chat-unlocked" class="chat-box" style="display:none;">
+      <div style="padding:10px 14px; background:#0f131b; border-bottom:1px solid #222b3a; font-weight:700; font-size:13px;"># general-chat • Members Only</div>
       <div id="chat-messages" class="chat-messages">Loading chat...</div>
       <div class="chat-input">
-        <input id="chat-user" style="max-width:115px;" placeholder="Your Name" />
         <input id="chat-msg" placeholder="Message #general-chat..." onkeydown="if(event.key==='Enter') sendChat()" />
         <button onclick="sendChat()">Send</button>
       </div>
     </div>
   </div>
 
+  <!-- User Profile View -->
+  <div id="view-profile" style="display:none;"></div>
+
+  <!-- Post Script Modal -->
   <div id="modal">
-    <div class="modal-box">
-      <h3 style="margin-bottom:12px;">🎄 Post Your Script</h3>
-      <input id="author" placeholder="Your Username (e.g. Gran)" />
-      <input id="title" placeholder="Script Title (e.g. Blox Fruits Auto Farm)" />
-      <input id="game" placeholder="Game Name (e.g. Blox Fruits)" />
-      <input id="image" placeholder="Game Image URL (optional: https://...)" />
-      <textarea id="code" rows="6" placeholder="Paste raw Lua script here..."></textarea>
-      <div class="actions">
-        <button onclick="uploadScript()">Publish Script</button>
-        <button class="secondary" onclick="closeModal()">Cancel</button>
-      </div>
-    </div>
+    <div id="modal-content" class="modal-box"></div>
   </div>
   <script>
     const API = "https://" + "scripts-api.edilbertotabor.workers.dev";
-    const FALLBACK_IMG = "https://" + "placehold.co/600x300/141419/ff2e43?text=GransScripts";
+    const FALLBACK_IMG = "https://" + "placehold.co/600x320/141923/3b82f6?text=GransScripts";
+    let currentUser = JSON.parse(localStorage.getItem("gs_user") || "null");
+    let currentPass = localStorage.getItem("gs_pass") || "";
     let chatTimer = null;
 
-    const canvas = document.getElementById("snow");
-    const ctx = canvas.getContext("2d");
+    const canvas = document.getElementById("snow"), ctx = canvas.getContext("2d");
     let flakes = [];
     function resizeSnow() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-    window.addEventListener("resize", resizeSnow);
-    resizeSnow();
-    for (let i = 0; i < 65; i++) {
-      flakes.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: Math.random() * 2.8 + 1, d: Math.random() * 1 + 0.5 });
-    }
-    function drawSnow() {
+    window.addEventListener("resize", resizeSnow); resizeSnow();
+    for (let i = 0; i < 65; i++) flakes.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: Math.random() * 2.6 + 1, d: Math.random() + 0.5 });
+    (function drawSnow() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+      ctx.fillStyle = "rgba(255,255,255,0.75)";
       ctx.beginPath();
       for (const f of flakes) {
-        ctx.moveTo(f.x, f.y);
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        f.y += f.d;
-        f.x += Math.sin(f.y * 0.015) * 0.4;
+        ctx.moveTo(f.x, f.y); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        f.y += f.d; f.x += Math.sin(f.y * 0.015) * 0.4;
         if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
       }
-      ctx.fill();
-      requestAnimationFrame(drawSnow);
+      ctx.fill(); requestAnimationFrame(drawSnow);
+    })();
+
+    function updateAuthUI() {
+      const btn = document.getElementById("auth-btn");
+      btn.textContent = currentUser ? `@${currentUser.username}` : "Sign Up";
     }
-    drawSnow();
+    updateAuthUI();
+
+    function hideAllViews() {
+      ["view-scripts", "view-detail", "view-chat", "view-profile"].forEach(id => document.getElementById(id).style.display = "none");
+      ["tab-scripts", "tab-chat", "tab-profile"].forEach(id => document.getElementById(id).classList.remove("active"));
+      if (chatTimer) clearInterval(chatTimer);
+    }
 
     function switchTab(tab) {
-      document.getElementById("view-scripts").style.display = tab === "scripts" ? "block" : "none";
-      document.getElementById("view-chat").style.display = tab === "chat" ? "block" : "none";
-      document.getElementById("tab-scripts").classList.toggle("active", tab === "scripts");
-      document.getElementById("tab-chat").classList.toggle("active", tab === "chat");
-      if (tab === "chat") {
-        loadChat();
-        chatTimer = setInterval(loadChat, 4000);
-      } else if (chatTimer) {
-        clearInterval(chatTimer);
+      hideAllViews();
+      if (tab === "scripts") {
+        document.getElementById("view-scripts").style.display = "block";
+        document.getElementById("tab-scripts").classList.add("active");
+        loadScripts();
+      } else if (tab === "chat") {
+        document.getElementById("view-chat").style.display = "block";
+        document.getElementById("tab-chat").classList.add("active");
+        if (!currentUser) {
+          document.getElementById("chat-locked").style.display = "block";
+          document.getElementById("chat-unlocked").style.display = "none";
+        } else {
+          document.getElementById("chat-locked").style.display = "none";
+          document.getElementById("chat-unlocked").style.display = "flex";
+          loadChat();
+          chatTimer = setInterval(loadChat, 4000);
+        }
       }
     }
 
@@ -152,126 +186,264 @@
       const res = await fetch(`${API}/scripts?q=${encodeURIComponent(q)}`);
       const data = await res.json();
       const list = document.getElementById("list");
-      if (!data.scripts || data.scripts.length === 0) {
-        list.innerHTML = "<p style='color:#888;'>No scripts yet. Tap + Post Script to share yours!</p>";
-        return;
-      }
-      list.innerHTML = data.scripts.map((s, idx) => {
-        const rawUrl = `${API}/raw/${s.id}`;
-        const loadStr = `loadstring(game:HttpGet("${rawUrl}"))()`;
-        const date = new Date(s.created_at * 1000).toLocaleDateString();
-        const imgUrl = s.image && s.image.startsWith("http") ? s.image : FALLBACK_IMG;
+      if (!data.scripts || !data.scripts.length) { list.innerHTML = "<p style='color:#94a3b8;'>No scripts yet. Post the first one!</p>"; return; }
+      list.innerHTML = data.scripts.map((s, i) => {
+        const img = s.image && s.image.startsWith("http") ? s.image : FALLBACK_IMG;
         return `
-          <div class="card" style="animation-delay:${idx * 0.05}s">
-            <img class="thumb" src="${escapeHtml(imgUrl)}" onerror="this.src='${FALLBACK_IMG}'" alt="Game Cover" />
+          <div class="card" style="animation-delay:${i * 0.04}s" onclick="openScriptDetail(${s.id})">
+            <div class="thumb-wrap">
+              <img class="thumb" src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'" />
+              <span class="pill-top-left">👁️ ${s.views || 0}</span>
+              <span class="pill-top-right">${s.key_required ? "🔑 Key" : "⚡ Keyless"}</span>
+              <span class="pill-bot-left">🎮 ${esc(s.game)}</span>
+              <span class="pill-bot-right">⭐ ${s.avg_rating}/10</span>
+            </div>
             <div class="card-body">
-              <div>
-                <span class="badge">${escapeHtml(s.game)}</span>
-                <h3>${escapeHtml(s.title)}</h3>
-                <div class="meta">By <b>${escapeHtml(s.author || "Admin")}</b> • ${date}</div>
-              </div>
-              <div class="actions">
-                <button onclick='copyText(${JSON.stringify(loadStr)}, this)'>Copy Loadstring</button>
-                <button class="secondary" onclick="window.open('${rawUrl}', '_blank')">Raw</button>
-                <button class="danger" onclick="deleteScript(${s.id})">🗑️</button>
+              <h3>${esc(s.title)}</h3>
+              <div class="card-footer">
+                <span>👤 ${esc(s.author || "Guest")}</span>
+                <span>${s.rating_count} ratings</span>
               </div>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join("");
     }
+    async function openScriptDetail(id) {
+      hideAllViews();
+      const box = document.getElementById("view-detail");
+      box.style.display = "block";
+      box.innerHTML = "<p>Loading script...</p>";
+      const res = await fetch(`${API}/script/${id}`);
+      const { script: s } = await res.json();
+      const img = s.image && s.image.startsWith("http") ? s.image : FALLBACK_IMG;
+      const rawUrl = `${API}/raw/${s.id}`;
+      const loadStr = `loadstring(game:HttpGet("${rawUrl}"))()`;
+      const date = new Date(s.created_at * 1000).toLocaleDateString();
 
-    function copyText(txt, btn) {
-      navigator.clipboard.writeText(txt);
-      btn.textContent = "Copied!";
-      setTimeout(() => btn.textContent = "Copy Loadstring", 1500);
+      box.innerHTML = `
+        <button class="secondary" style="margin-bottom:12px;" onclick="switchTab('scripts')">← Back to Scripts</button>
+        <div class="detail-box">
+          <img class="detail-banner" src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'" />
+          <div style="display:flex; gap:8px; margin-bottom:8px; font-size:12px; color:#94a3b8;">
+            <span>👁️ ${s.views} Views</span> • <span>⭐ ${s.avg_rating}/10 (${s.rating_count} votes)</span> • <span>${s.key_required ? "🔑 Key Required" : "⚡ Keyless"}</span>
+          </div>
+          <div class="detail-title">${esc(s.title)}</div>
+          <div style="color:#94a3b8; font-size:13px;">Game: <b>${esc(s.game)}</b> • Uploaded ${date}</div>
+
+          <div class="author-row" onclick="viewProfile('${esc(s.author)}')">
+            ${s.author_avatar ? `<img class="avatar" src="${esc(s.author_avatar)}" />` : `<div class="avatar">${esc((s.author||"?")[0].toUpperCase())}</div>`}
+            <div>
+              <div style="font-weight:800;">${esc(s.author || "Guest")}</div>
+              <div style="font-size:11px; color:#3b82f6;">Tap to view creator profile →</div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px; margin-top:12px;">
+            <button style="flex:2; padding:12px; font-size:14px;" onclick='copyLoad(${JSON.stringify(loadStr)}, this)'>📋 Copy Script</button>
+            <button class="secondary" style="flex:1;" onclick="window.open('${rawUrl}','_blank')">Raw</button>
+            <button class="danger" onclick="deleteScript(${s.id})">🗑️</button>
+          </div>
+
+          <div class="rate-box">
+            <div style="font-weight:800; font-size:13px;">Rate this script (0/10):</div>
+            <div class="rate-btns">
+              ${[0,1,2,3,4,5,6,7,8,9,10].map(n => `<button onclick="rateScript(${s.id}, ${n})">${n}</button>`).join("")}
+            </div>
+          </div>
+        </div>`;
     }
 
-    function openModal() { document.getElementById("modal").style.display = "flex"; }
-    function closeModal() { document.getElementById("modal").style.display = "none"; }
+    async function rateScript(id, score) {
+      if (!currentUser) { alert("Sign up / Log in first to rate scripts!"); openAuthModal(); return; }
+      const res = await fetch(`${API}/rate`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ script_id: id, username: currentUser.username, score })
+      });
+      const data = await res.json();
+      if (data.ok) openScriptDetail(id);
+    }
 
-    async function uploadScript() {
-      const author = document.getElementById("author").value || "Anonymous";
-      const title = document.getElementById("title").value;
-      const game = document.getElementById("game").value;
-      const image = document.getElementById("image").value;
-      const code = document.getElementById("code").value;
-      const res = await fetch(`${API}/scripts`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ author, title, game, image, code })
+    function openMyProfile() {
+      if (!currentUser) { openAuthModal(); return; }
+      viewProfile(currentUser.username);
+    }
+
+    async function viewProfile(username) {
+      hideAllViews();
+      document.getElementById("tab-profile").classList.add("active");
+      const box = document.getElementById("view-profile");
+      box.style.display = "block";
+      box.innerHTML = "<p>Loading profile...</p>";
+      const res = await fetch(`${API}/profile/${encodeURIComponent(username)}`);
+      const data = await res.json();
+      if (!data.ok) { box.innerHTML = `<p>${esc(data.error)}</p>`; return; }
+      const u = data.user;
+      const isMe = currentUser && currentUser.username.toLowerCase() === u.username.toLowerCase();
+      const joined = new Date(u.joined_at * 1000).toLocaleDateString();
+
+      box.innerHTML = `
+        <div class="profile-card">
+          <div class="profile-top">
+            ${u.avatar ? `<img class="profile-pic" src="${esc(u.avatar)}" />` : `<div class="profile-pic">${esc(u.username[0].toUpperCase())}</div>`}
+            <div>
+              <h2 style="font-size:1.3rem;">${esc(u.username)}</h2>
+              <div style="color:#94a3b8; font-size:12px;">@${esc(u.username)} • Joined ${joined}</div>
+              <div style="color:#22c55e; font-size:12px; font-weight:700; margin-top:2px;">● Online now</div>
+            </div>
+          </div>
+          <p style="font-size:13.5px; color:#cbd5e1;">${esc(u.bio || "")}</p>
+          ${isMe ? `
+            <div style="display:flex; gap:8px; margin-top:12px;">
+              <button class="secondary" onclick="openEditProfile()">✏️ Edit Profile</button>
+              <button class="danger" onclick="logout()">Log Out</button>
+            </div>` : ""}
+          <div class="stats-row">
+            <span>📜 <b>${data.scripts.length}</b> Scripts</span>
+            <span>👁️ <b>${data.totalViews}</b> Total Views</span>
+          </div>
+        </div>
+        <h3 style="margin-bottom:10px;">Posted Scripts</h3>
+        <div class="grid">
+          ${data.scripts.map(s => `
+            <div class="card" onclick="openScriptDetail(${s.id})">
+              <div class="card-body">
+                <h3>${esc(s.title)}</h3>
+                <div class="card-footer"><span>🎮 ${esc(s.game)}</span><span>👁️ ${s.views || 0}</span></div>
+              </div>
+            </div>`).join("") || "<p style='color:#94a3b8;'>No scripts posted yet.</p>"}
+        </div>`;
+    }
+    function openAuthModal() {
+      document.getElementById("modal").style.display = "flex";
+      document.getElementById("modal-content").innerHTML = `
+        <h3 style="margin-bottom:12px;">🎅 Sign Up / Log In</h3>
+        <input id="auth-u" placeholder="Username" />
+        <input id="auth-p" type="password" placeholder="Password" />
+        <div style="display:flex; gap:8px;">
+          <button style="flex:1;" onclick="submitAuth('signup')">Sign Up</button>
+          <button class="secondary" style="flex:1;" onclick="submitAuth('login')">Log In</button>
+          <button class="danger" onclick="closeModal()">✕</button>
+        </div>`;
+    }
+
+    async function submitAuth(mode) {
+      const username = document.getElementById("auth-u").value;
+      const password = document.getElementById("auth-p").value;
+      const res = await fetch(`${API}/auth`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode, username, password })
       });
       const data = await res.json();
       if (data.ok) {
-        closeModal();
-        loadScripts();
-      } else {
-        alert("Error: " + (data.error || "Failed"));
-      }
+        currentUser = data.user; currentPass = password;
+        localStorage.setItem("gs_user", JSON.stringify(currentUser));
+        localStorage.setItem("gs_pass", currentPass);
+        updateAuthUI(); closeModal(); switchTab("scripts");
+      } else alert(data.error);
+    }
+
+    function openEditProfile() {
+      document.getElementById("modal").style.display = "flex";
+      document.getElementById("modal-content").innerHTML = `
+        <h3 style="margin-bottom:12px;">✏️ Customize Profile</h3>
+        <input id="edit-av" value="${esc(currentUser.avatar || "")}" placeholder="Profile Picture URL (https://...)" />
+        <textarea id="edit-bio" rows="3" placeholder="Write your bio...">${esc(currentUser.bio || "")}</textarea>
+        <div style="display:flex; gap:8px;">
+          <button style="flex:1;" onclick="saveProfile()">Save</button>
+          <button class="secondary" onclick="closeModal()">Cancel</button>
+        </div>`;
+    }
+
+    async function saveProfile() {
+      const avatar = document.getElementById("edit-av").value;
+      const bio = document.getElementById("edit-bio").value;
+      const res = await fetch(`${API}/profile/update`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: currentUser.username, password: currentPass, avatar, bio })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        currentUser = data.user;
+        localStorage.setItem("gs_user", JSON.stringify(currentUser));
+        closeModal(); viewProfile(currentUser.username);
+      } else alert(data.error);
+    }
+
+    function logout() {
+      localStorage.removeItem("gs_user"); localStorage.removeItem("gs_pass");
+      currentUser = null; currentPass = ""; updateAuthUI(); switchTab("scripts");
+    }
+
+    function openPostModal() {
+      if (!currentUser) { alert("Sign up first to post scripts!"); openAuthModal(); return; }
+      document.getElementById("modal").style.display = "flex";
+      document.getElementById("modal-content").innerHTML = `
+        <h3 style="margin-bottom:12px;">🎄 Post Script as @${esc(currentUser.username)}</h3>
+        <input id="p-title" placeholder="Script Title" />
+        <input id="p-game" placeholder="Game Name" />
+        <input id="p-img" placeholder="Cover Image URL (https://...)" />
+        <select id="p-key"><option value="0">⚡ Keyless</option><option value="1">🔑 Key Required</option></select>
+        <textarea id="p-code" rows="5" placeholder="Paste raw Lua script..."></textarea>
+        <div style="display:flex; gap:8px;">
+          <button style="flex:1;" onclick="publishScript()">Publish</button>
+          <button class="secondary" onclick="closeModal()">Cancel</button>
+        </div>`;
+    }
+
+    async function publishScript() {
+      const res = await fetch(`${API}/scripts`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          author: currentUser.username,
+          title: document.getElementById("p-title").value,
+          game: document.getElementById("p-game").value,
+          image: document.getElementById("p-img").value,
+          key_required: Number(document.getElementById("p-key").value),
+          code: document.getElementById("p-code").value
+        })
+      });
+      const data = await res.json();
+      if (data.ok) { closeModal(); switchTab("scripts"); } else alert(data.error);
     }
 
     async function deleteScript(id) {
-      const pass = prompt("Admin password required to delete:");
+      const pass = prompt("Admin password required:");
       if (!pass) return;
-      const res = await fetch(`${API}/scripts/${id}`, {
-        method: "DELETE",
-        headers: { "X-Admin-Key": pass }
-      });
+      const res = await fetch(`${API}/scripts/${id}`, { method: "DELETE", headers: { "X-Admin-Key": pass } });
       const data = await res.json();
-      if (data.ok) loadScripts();
-      else alert("Error: " + (data.error || "Wrong password"));
+      if (data.ok) switchTab("scripts"); else alert(data.error);
     }
 
     async function loadChat() {
       const res = await fetch(`${API}/chat`);
       const data = await res.json();
       const box = document.getElementById("chat-messages");
-      if (!data.messages || data.messages.length === 0) {
-        box.innerHTML = "<p style='color:#888;'>No messages yet. Say Merry Christmas! 🎄</p>";
-        return;
-      }
-      box.innerHTML = data.messages.map(m => {
-        const time = new Date(m.created_at * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        const letter = escapeHtml((m.username || "?")[0].toUpperCase());
-        return `
-          <div class="msg">
-            <div class="avatar">${letter}</div>
-            <div class="msg-content">
-              <div class="msg-top">
-                <span class="msg-user">${escapeHtml(m.username)}</span>
-                <span class="msg-time">${time}</span>
-              </div>
-              <div class="msg-text">${escapeHtml(m.message)}</div>
-            </div>
+      box.innerHTML = (data.messages || []).map(m => `
+        <div class="msg">
+          <div class="avatar" style="width:32px;height:32px;font-size:13px;">${esc((m.username||"?")[0].toUpperCase())}</div>
+          <div class="msg-bubble">
+            <div style="font-size:12px;font-weight:800;color:#60a5fa;cursor:pointer;" onclick="viewProfile('${esc(m.username)}')">${esc(m.username)}</div>
+            <div style="font-size:13.5px;margin-top:2px;">${esc(m.message)}</div>
           </div>
-        `;
-      }).join("");
+        </div>`).join("") || "No messages yet!";
       box.scrollTop = box.scrollHeight;
     }
 
     async function sendChat() {
-      const userInput = document.getElementById("chat-user");
-      const msgInput = document.getElementById("chat-msg");
-      const username = userInput.value.trim() || localStorage.getItem("chat_user") || "";
-      const message = msgInput.value.trim();
-      if (!username) { alert("Enter your name first!"); return; }
-      if (!message) return;
-      localStorage.setItem("chat_user", username);
-      msgInput.value = "";
+      const input = document.getElementById("chat-msg");
+      const message = input.value.trim();
+      if (!message || !currentUser) return;
+      input.value = "";
       await fetch(`${API}/chat`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, message })
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: currentUser.username, message })
       });
       loadChat();
     }
 
-    const savedUser = localStorage.getItem("chat_user");
-    if (savedUser) document.getElementById("chat-user").value = savedUser;
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
+    function copyLoad(txt, btn) { navigator.clipboard.writeText(txt); btn.textContent = "✅ Copied!"; setTimeout(() => btn.textContent = "📋 Copy Script", 1500); }
+    function closeModal() { document.getElementById("modal").style.display = "none"; }
+    function esc(s) { return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
 
     loadScripts();
   </script>
