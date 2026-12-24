@@ -11,6 +11,7 @@
     h1 { font-size: 1.4rem; color: #ff2e43; }
     button { background: #e61e30; color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
     button.secondary { background: #1e1e26; border: 1px solid #333340; }
+    button.danger { background: #2b1115; border: 1px solid #591c24; color: #ff5c6c; flex: 0 0 auto; padding: 8px 10px; }
     input, textarea { width: 100%; background: #14141a; color: #fff; border: 1px solid #2c2c38; padding: 11px; border-radius: 8px; margin-bottom: 10px; font-size: 14px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 14px; }
     .card { background: #141419; border: 1px solid #252530; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
@@ -19,7 +20,7 @@
     .badge { display: inline-block; background: #2a1216; color: #ff4d5e; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; margin-bottom: 8px; }
     .card h3 { font-size: 1.05rem; margin-bottom: 6px; }
     .date { font-size: 12px; color: #8c8c9e; margin-bottom: 12px; }
-    .actions { display: flex; gap: 8px; }
+    .actions { display: flex; gap: 6px; }
     .actions button { flex: 1; font-size: 12px; padding: 8px; }
     #modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); padding: 20px; align-items: center; justify-content: center; }
     .modal-box { background: #141419; border: 1px solid #e61e30; border-radius: 12px; padding: 18px; width: 100%; max-width: 440px; }
@@ -79,6 +80,7 @@
               <div class="actions">
                 <button onclick='copyText(${JSON.stringify(loadStr)}, this)'>Copy Loadstring</button>
                 <button class="secondary" onclick="window.open('${rawUrl}', '_blank')">Raw</button>
+                <button class="danger" onclick="deleteScript(${s.id})">🗑️</button>
               </div>
             </div>
           </div>
@@ -112,6 +114,21 @@
         loadScripts();
       } else {
         alert("Error: " + (data.error || "Failed"));
+      }
+    }
+
+    async function deleteScript(id) {
+      const pass = prompt("Enter admin password to delete this script:");
+      if (!pass) return;
+      const res = await fetch(`${API}/scripts/${id}`, {
+        method: "DELETE",
+        headers: { "X-Admin-Key": pass }
+      });
+      const data = await res.json();
+      if (data.ok) {
+        loadScripts();
+      } else {
+        alert("Error: " + (data.error || "Failed to delete"));
       }
     }
 
