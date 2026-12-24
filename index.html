@@ -14,7 +14,6 @@
     h1 { font-size: 1.4rem; background: linear-gradient(90deg, #ff2e43, #ff8a95, #2ecc71); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; }
     .xmas-tag { background: linear-gradient(135deg, #c01b2c, #198754); color: #fff; font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; animation: pulseGlow 2.5s infinite; }
 
-    /* Glowing Purple OWNER Badge */
     .owner-badge { display: inline-flex; align-items: center; gap: 4px; background: linear-gradient(135deg, #7c3aed, #c026d3); color: #fff; font-size: 11px; font-weight: 900; padding: 3px 9px; border-radius: 999px; box-shadow: 0 0 12px #a855f7, 0 0 22px rgba(168,85,247,0.6); animation: ownerPulse 2s infinite; letter-spacing: 0.5px; }
     @keyframes ownerPulse { 0%, 100% { box-shadow: 0 0 10px #a855f7; transform: scale(1); } 50% { box-shadow: 0 0 20px #d946ef, 0 0 30px #9333ea; transform: scale(1.04); } }
     @keyframes pulseGlow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
@@ -134,7 +133,6 @@
       return isOwner(name) ? `<span class="owner-badge">👑 OWNER</span>` : "";
     }
 
-    // Compress phone gallery image to clean Data URL
     function handleFilePick(input, previewId) {
       const file = input.files[0];
       if (!file) return;
@@ -156,7 +154,6 @@
       reader.readAsDataURL(file);
     }
 
-    // Snowfall
     const canvas = document.getElementById("snow"), ctx = canvas.getContext("2d");
     let flakes = [];
     function resizeSnow() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
@@ -227,14 +224,12 @@
           </div>`;
       }).join("");
     }
-
     async function openScriptDetail(id) {
       hideAllViews();
       const box = document.getElementById("view-detail");
       box.style.display = "block";
       box.innerHTML = "<p>Loading script...</p>";
 
-      // Only count 1 unique view per device!
       const viewed = JSON.parse(localStorage.getItem("gs_viewed") || "[]");
       const isNew = !viewed.includes(id);
       if (isNew) { viewed.push(id); localStorage.setItem("gs_viewed", JSON.stringify(viewed)); }
@@ -278,6 +273,7 @@
           </div>
         </div>`;
     }
+
     async function rateScript(id, score) {
       if (!currentUser) { alert("Sign up with your email first to rate!"); openAuthModal(); return; }
       const res = await fetch(`${API}/rate`, {
@@ -338,7 +334,6 @@
             </div>`).join("") || "<p style='color:#94a3b8;'>No scripts posted yet.</p>"}
         </div>`;
     }
-
     function openAuthModal() {
       document.getElementById("modal").style.display = "flex";
       document.getElementById("modal-content").innerHTML = `
@@ -475,7 +470,24 @@
       });
       loadChat();
     }
-function copyLoad(txt, btn) { navigator.clipboard.writeText(txt); btn.textContent = "✅ Copied!"; setTimeout(() => btn.textContent = "📋 Copy Script", 1500); }
-function closeModal() { document.getElementById("modal").style.display = "none"; }
-function esc(s) { return String(s).replace(/[&<>"']/g, m => ({ '&':'&','<':'<','>':'>','"':'"',"'":''' }[m])); }
-loadScripts();
+
+    function copyLoad(txt, btn) {
+      navigator.clipboard.writeText(txt);
+      btn.textContent = "✅ Copied!";
+      setTimeout(() => btn.textContent = "📋 Copy Script", 1500);
+    }
+
+    function closeModal() {
+      document.getElementById("modal").style.display = "none";
+    }
+
+    function esc(s) {
+      const d = document.createElement("div");
+      d.textContent = s == null ? "" : String(s);
+      return d.innerHTML;
+    }
+
+    loadScripts();
+  </script>
+</body>
+</html>
