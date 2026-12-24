@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GransScripts — Free Roblox Scripts Hub</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0a0a0d; color: #f2f2f5; padding: 16px; max-width: 900px; margin: auto; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid #22222a; margin-bottom: 18px; }
+    h1 { font-size: 1.4rem; color: #ff2e43; }
+    button { background: #e61e30; color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    button.secondary { background: #1e1e26; border: 1px solid #333340; }
+    input, textarea { width: 100%; background: #14141a; color: #fff; border: 1px solid #2c2c38; padding: 11px; border-radius: 8px; margin-bottom: 10px; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 14px; }
+    .card { background: #141419; border: 1px solid #252530; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; }
+    .badge { display: inline-block; background: #2a1216; color: #ff4d5e; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; margin-bottom: 8px; }
+    .card h3 { font-size: 1.05rem; margin-bottom: 6px; }
+    .date { font-size: 12px; color: #8c8c9e; margin-bottom: 12px; }
+    .actions { display: flex; gap: 8px; }
+    .actions button { flex: 1; font-size: 12px; padding: 8px; }
+    #modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); padding: 20px; align-items: center; justify-content: center; }
+    .modal-box { background: #141419; border: 1px solid #e61e30; border-radius: 12px; padding: 18px; width: 100%; max-width: 440px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🔴 GransScripts</h1>
+    <button onclick="openModal()">+ Post Script</button>
+  </header>
+
+  <input id="search" type="text" placeholder="Search scripts or Roblox games..." oninput="loadScripts()" />
+  <div id="list" class="grid">Loading scripts...</div>
+
+  <div id="modal">
+    <div class="modal-box">
+      <h3 style="margin-bottom:12px;">Upload New Script</h3>
+      <input id="title" placeholder="Script Title (e.g. Blox Fruits Auto Farm)" />
+      <input id="game" placeholder="Game Name (e.g. Blox Fruits)" />
+      <textarea id="code" rows="6" placeholder="Paste raw Lua script here..."></textarea>
+      <input id="pass" type="password" placeholder="Admin Password" />
+      <div class="actions">
+        <button onclick="uploadScript()">Publish</button>
+        <button class="secondary" onclick="closeModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = "https://workers.dev";
+
+    async function loadScripts() {
+      const q = document.getElementById("search").value.trim();
+      const res = await fetch(`${API}/scripts?q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      const list = document.getElementById("list");
+      if (!data.scripts || data.scripts.length === 0) {
+        list.innerHTML = "<p style='color:#888;'>No scripts found yet. Tap + Post Script to add your first one!</p>";
+        return;
+      }
+      list.innerHTML = data.scripts.map(s => {
+        const rawUrl = `${API}/raw/${s.id}`;
+        const loadStr = `loadstring(game:HttpGet("${rawUrl}"))()`;
+        const date = new Date(s.created_at * 1000).toLocaleDateString();
+        return `
+          <div class="card">
+            <div>
+              <span class="badge">${escapeHtml(s.game)}</span>
+              <h3>${escapeHtml(s.title)}</h3>
+              <div class="date">Uploaded ${date}</div>
+            </div>
+            <div class="actions">
+              <button onclick='copyText(${JSON.stringify(loadStr)}, this)'>Copy Loadstring</button>
+              <button class="secondary" onclick="window.open('${rawUrl}', '_blank')">Raw</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function copyText(txt, btn) {
+      navigator.clipboard.writeText(txt);
+      btn.textContent = "Copied!";
+      setTimeout(() => btn.textContent = "Copy Loadstring", 1500);
+    }
+
+    function openModal() { document.getElementById("modal").style.display = "flex"; }
+    function closeModal() { document.getElementById("modal").style.display = "none"; }
+
+    async function uploadScript() {
+      const title = document.getElementById("title").value;
+      const game = document.getElementById("game").value;
+      const code = document.getElementById("code").value;
+      const pass = document.getElementById("pass").value;
+      const res = await fetch(`${API}/scripts`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Admin-Key": pass },
+        body: JSON.stringify({ title, game, code })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        closeModal();
+        loadScripts();
+      } else {
+        alert("Error: " + (data.error || "Failed"));
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    loadScripts();
+  </script>
+</body>
+</html>
